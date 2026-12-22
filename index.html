@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2d3436" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>كتالوج شنطي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f4f5f7;
+      color: #1e272e;
+      padding-bottom: 40px;
+    }
+
+    /* Header */
+    .header {
+      background-color: #2d3436;
+      color: #ffffff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-info {
+      text-align: right;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      color: #dfe6e9;
+      margin-top: 2px;
+    }
+
+    .settings-btn {
+      background-color: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #ffffff;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .settings-btn:active {
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Controls Container */
+    .controls {
+      padding: 14px 14px 8px;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* Filter Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background-color: #e2e5e9;
+      color: #2d3436;
+      border: none;
+      padding: 11px 8px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: #2d3436;
+      color: #ffffff;
+    }
+
+    /* Search Input */
+    .search-box {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #dfe4ea;
+      background-color: #ffffff;
+      font-size: 14px;
+      color: #2d3436;
+      outline: none;
+      text-align: right;
+    }
+
+    .search-input:focus {
+      border-color: #2d3436;
+    }
+
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 6px 14px;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #eceef1;
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: #111;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-code {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e272e;
+      text-align: left;
+      direction: ltr;
+    }
+
+    .wa-btn {
+      background-color: #138050;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 6px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .wa-btn:active {
+      background-color: #0e633d;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      color: #636e72;
+      font-size: 15px;
+    }
+
+    /* Admin Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.6);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 600px;
+      max-height: 92vh;
+      border-radius: 18px 18px 0 0;
+      padding: 18px;
+      overflow-y: auto;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: #f1f2f6;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .section-box {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #2d3436;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #4b5563;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background-color: #2d3436;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-success {
+      width: 100%;
+      padding: 12px;
+      background-color: #138050;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-danger {
+      background-color: #e74c3c;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .manage-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .manage-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #eee;
+    }
+
+    .progress-note { font-size: 13px; color: #2d3436; margin-top: 8px; line-height: 1.5; }
+    button:disabled { opacity: .65; cursor: wait; }
+    @media (max-width: 360px) { .grid { gap: 8px; padding-inline: 8px; } .controls { padding-inline: 8px; } }
+    .note {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-info">
+      <div class="header-title" id="storeTitle">كتالوج شنطي</div>
+      <div class="header-subtitle" id="storeSubtitle">شنط حريمي - جملة</div>
+    </div>
+    <button class="settings-btn" id="openSettings" title="الإعدادات وإضافة الشنط" aria-label="الإعدادات">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Filter & Search -->
+  <div class="controls">
+    <div class="tabs">
+      <button class="tab-btn active" data-filter="المصري">المصري</button>
+      <button class="tab-btn" data-filter="المستورد">المستورد</button>
+      <button class="tab-btn" data-filter="الكل">الكل</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" class="search-input" placeholder="بحث بكود الشنطة" />
+    </div>
+  </div>
+
+  <!-- Product Grid -->
+  <main class="grid" id="productGrid"></main>
+
+  <!-- Settings & Upload Modal -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">إدارة الكتالوج والإعدادات</div>
+        <button class="close-btn" id="closeSettings">&times;</button>
+      </div>
+
+      <!-- Bulk Upload Section -->
+      <div class="section-box">
+        <div class="section-title">1. إضافة مجموعة شنط من الموبايل (سعر موحد)</div>
+        <div class="form-group">
+          <label class="form-label">اختيار صور الشنط (يمكنك تحديد عدة صور معاً):</label>
+          <input type="file" id="bulkImages" class="form-control" accept="image/*" multiple />
+        </div>
+        <div class="form-group">
+          <label class="form-label">السعر الموحد للمجموعة (مخفي أمام العميل ويظهر في الواتساب):</label>
+          <input type="number" id="bulkPrice" class="form-control" placeholder="مثال: 250" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">الفئة:</label>
+          <select id="bulkCategory" class="form-control">
+            <option value="المصري">المصري</option>
+            <option value="المستورد">المستورد</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="addBulkBtn">توليد الأكواد (RM) وإضافة للكتالوج</button>
+        <div class="note">* المصري: RM001 ثم RM002. المستورد: RM01 ثم RM02. يتم ضغط الصور وحفظها في مساحة تخزين المتصفح.</div>
+        <div class="progress-note" id="uploadProgress" aria-live="polite"></div>
+      </div>
+
+      <!-- Store Settings -->
+      <div class="section-box">
+        <div class="section-title">2. إعدادات المتجر والواتساب</div>
+        <div class="form-group">
+          <label class="form-label">رقم الواتساب المربوط:</label>
+          <input type="text" id="waNumberInput" class="form-control" value="201143086620" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">اسم المتجر:</label>
+          <input type="text" id="storeTitleInput" class="form-control" value="كتالوج شنطي" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">الوصف الفرعي:</label>
+          <input type="text" id="storeSubtitleInput" class="form-control" value="شنط حريمي - جملة" />
+        </div>
+        <button class="btn-primary" id="saveSettingsBtn">حفظ الإعدادات</button>
+      </div>
+
+      <!-- Export Section -->
+      <div class="section-box">
+        <div class="section-title">3. مشاركة الكتالوج مع العملاء</div>
+        <p class="note" style="margin-bottom:8px;">بعد إضافة الصور، نزّل نسخة HTML محدثة تحتوي على الصور والأكواد. ارفع هذه النسخة على Netlify لنشر التحديث للعملاء:</p>
+        <button class="btn-success" id="exportHtmlBtn">تصدير وحفظ نسخة الكتالوج للعملاء (HTML)</button>
+      </div>
+
+      <!-- Manage Products -->
+      <div class="section-box">
+        <div class="section-title">4. الشنط المضافة حالياً (<span id="itemsCount">0</span>)</div>
+        <div class="manage-list" id="manageList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Embedded Initial Data -->
+  <script id="catalog-data" type="application/json">
+{"whatsapp": "201143086620", "title": "كتالوج شنطي", "subtitle": "شنط حريمي - جملة", "products": []}
+  </script>
+
+  <script>
+    const DB_NAME = 'shanty_catalog_db', DB_VERSION = 1, STORE_NAME = 'catalog', RECORD_KEY = 'main';
+    let state = null, currentFilter = 'المصري', searchQuery = '', dbPromise = null;
+
+    function openDatabase() {
+      if (!('indexedDB' in window)) return Promise.reject(new Error('المتصفح لا يدعم التخزين المحلي الكبير.'));
+      if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains(STORE_NAME)) request.result.createObjectStore(STORE_NAME);
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('تعذر فتح مساحة التخزين.'));
+      });
+      return dbPromise;
+    }
+    async function readStoredState() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const request = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(RECORD_KEY);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    async function writeStoredState(value) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(value, RECORD_KEY);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error('تعذر حفظ الكتالوج.'));
+        tx.onabort = () => reject(tx.error || new Error('تم إلغاء الحفظ.'));
+      });
+    }
+    async function loadState() {
+      const embedded = JSON.parse(document.getElementById('catalog-data').textContent);
+      if (document.querySelector('meta[name="catalog-exported"]')) { state = embedded; return; }
+      try {
+        const saved = await readStoredState();
+        if (saved && Array.isArray(saved.products)) state = saved;
+        else {
+          const legacy = localStorage.getItem('shanty_catalog_v1');
+          state = legacy ? JSON.parse(legacy) : embedded;
+          await writeStoredState(state);
+        }
+      } catch (error) {
+        console.warn(error);
+        state = embedded;
+        alert('تعذر فتح التخزين المحلي. يمكنك عرض الكتالوج، لكن قد لا تُحفظ الإضافات.');
+      }
+    }
+    async function saveState() {
+      try { await writeStoredState(state); return true; }
+      catch (error) {
+        console.error(error);
+        alert('لم يتم حفظ التغييرات. تأكد من وجود مساحة كافية في الهاتف ولا تغلق الصفحة.');
+        return false;
+      }
+    }
+    function renderHeader() {
+      document.getElementById('storeTitle').textContent = state.title || 'كتالوج شنطي';
+      document.getElementById('storeSubtitle').textContent = state.subtitle || 'شنط حريمي - جملة';
+      document.title = state.title || 'كتالوج شنطي';
+      document.getElementById('waNumberInput').value = state.whatsapp || '';
+      document.getElementById('storeTitleInput').value = state.title || '';
+      document.getElementById('storeSubtitleInput').value = state.subtitle || '';
+    }
+    function buildWhatsappUrl(item) {
+      const phone = String(state.whatsapp || '').replace(/[^0-9]/g, '');
+      const message = `السلام عليكم، أريد الاستفسار عن الشنطة كود: ${item.code} - قسم ${item.category}`;
+      return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    }
+    function renderGrid() {
+      const grid = document.getElementById('productGrid'), query = searchQuery.trim().toLowerCase();
+      const filtered = state.products.filter(item =>
+        (currentFilter === 'الكل' || item.category === currentFilter) &&
+        (!query || String(item.code || '').toLowerCase().includes(query))
+      );
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty-state">لا توجد شنط مطابقة حالياً. أضف الصور من الإعدادات.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(item => `
+        <div class="card"><div class="card-img-wrap">
+          <img class="card-img" src="${item.image}" alt="${item.code}" loading="lazy" />
+        </div><div class="card-body"><div class="card-code">${item.code}</div>
+          <a class="wa-btn" href="${buildWhatsappUrl(item)}" target="_blank" rel="noopener noreferrer">استفسار واتساب</a>
+        </div></div>`).join('');
+    }
+    function renderManageList() {
+      const list = document.getElementById('manageList');
+      document.getElementById('itemsCount').textContent = state.products.length;
+      if (!state.products.length) { list.innerHTML = '<div class="note">لا توجد منتجات مضافة بعد.</div>'; return; }
+      list.innerHTML = state.products.map((item, idx) => `
+        <div class="manage-item"><div class="manage-item-info">
+          <img class="manage-thumb" src="${item.image}" alt="${item.code}" />
+          <div><div style="font-weight:700;font-size:14px">${item.code}</div>
+          <div style="font-size:12px;color:#666">${item.category}</div></div>
+        </div><button class="btn-danger" data-delete-index="${idx}" type="button">حذف</button></div>`).join('');
+      list.querySelectorAll('[data-delete-index]').forEach(btn =>
+        btn.addEventListener('click', () => deleteItem(Number(btn.dataset.deleteIndex))));
+    }
+    async function deleteItem(index) {
+      if (!Number.isInteger(index) || index < 0 || index >= state.products.length) return;
+      if (!confirm('هل تريد حذف هذه الشنطة؟')) return;
+      const removed = state.products.splice(index, 1)[0];
+      if (await saveState()) { renderGrid(); renderManageList(); }
+      else state.products.splice(index, 0, removed);
+    }
+    function getNextCode(category) {
+      const width = category === 'المصري' ? 3 : 2;
+      const re = category === 'المصري' ? /^RM(\d{3,})$/i : /^RM(\d{2})$/i;
+      let max = 0;
+      state.products.forEach(p => {
+        if (p.category !== category) return;
+        const m = String(p.code || '').match(re);
+        if (m) max = Math.max(max, Number(m[1]));
+      });
+      return 'RM' + String(max + 1).padStart(width, '0');
+    }
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file.type || !file.type.startsWith('image/')) return reject(new Error('الملف ليس صورة.'));
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('تعذرت قراءة الصورة.'));
+        reader.onload = event => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('الصورة تالفة أو غير مدعومة.'));
+          img.onload = () => {
+            const max = 900, scale = Math.min(1, max / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return reject(new Error('تعذر تجهيز الصورة.'));
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            try { resolve(canvas.toDataURL('image/jpeg', 0.72)); } catch (e) { reject(e); }
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); currentFilter = btn.dataset.filter; renderGrid();
+    }));
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderGrid(); });
+    document.getElementById('openSettings').addEventListener('click', () => {
+      renderManageList(); document.getElementById('settingsModal').classList.add('open');
+    });
+    document.getElementById('closeSettings').addEventListener('click', () =>
+      document.getElementById('settingsModal').classList.remove('open'));
+    document.getElementById('settingsModal').addEventListener('click', e => {
+      if (e.target.id === 'settingsModal') e.currentTarget.classList.remove('open');
+    });
+
+    document.getElementById('addBulkBtn').addEventListener('click', async () => {
+      const input = document.getElementById('bulkImages'), files = Array.from(input.files || []);
+      const price = document.getElementById('bulkPrice').value.trim();
+      const category = document.getElementById('bulkCategory').value;
+      const button = document.getElementById('addBulkBtn'), progress = document.getElementById('uploadProgress');
+      if (!files.length) { alert('يرجى اختيار صورة واحدة على الأقل.'); return; }
+      if (price && (!Number.isFinite(Number(price)) || Number(price) < 0)) { alert('اكتب سعراً صحيحاً أو اتركه فارغاً.'); return; }
+      button.disabled = true; let added = 0, failed = 0;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          button.textContent = `جاري تجهيز الصور ${i + 1} من ${files.length}`;
+          progress.textContent = `تم تجهيز ${added} من ${files.length} صورة`;
+          try {
+            const image = await compressImage(files[i]);
+            const product = { code: getNextCode(category), category, price, image };
+            state.products.unshift(product);
+            added++;
+            // Save in small checkpoints to avoid rewriting the whole catalog for every photo.
+            if (added % 10 === 0 && !(await saveState())) {
+              state.products.splice(0, 10);
+              added -= 10;
+              failed += 10 + (files.length - i - 1);
+              break;
+            }
+          } catch (err) { console.error(err); failed++; }
+        }
+        if (added % 10 !== 0) {
+          if (!(await saveState())) {
+            const pending = added % 10;
+            state.products.splice(0, pending);
+            added -= pending;
+            failed += pending;
+          }
+        }
+        renderGrid(); renderManageList(); input.value = '';
+        progress.textContent = `اكتملت العملية: أضيفت ${added} صورة، وتعذر تجهيز ${failed}.`;
+        alert(`تمت إضافة ${added} صورة بنجاح.${failed ? ` تعذر إضافة ${failed} صورة.` : ''}`);
+      } finally { button.textContent = 'توليد الأكواد وإضافة للكتالوج'; button.disabled = false; }
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      const phone = document.getElementById('waNumberInput').value.replace(/[^0-9]/g, '');
+      if (phone.length < 10) { alert('اكتب رقم واتساب صحيحاً مع مفتاح الدولة، مثال: 201XXXXXXXXX'); return; }
+      state.whatsapp = phone;
+      state.title = document.getElementById('storeTitleInput').value.trim() || 'كتالوج شنطي';
+      state.subtitle = document.getElementById('storeSubtitleInput').value.trim() || 'شنط حريمي - جملة';
+      if (await saveState()) { renderHeader(); renderGrid(); alert('تم حفظ الإعدادات بنجاح.'); }
+    });
+
+    document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        // Keep the hidden admin modal in the DOM because shared script listeners reference its controls.
+        clone.querySelector('#openSettings')?.remove();
+        const meta = document.createElement('meta');
+        meta.name = 'catalog-exported'; meta.content = 'true';
+        clone.querySelector('head').appendChild(meta);
+        const data = clone.querySelector('#catalog-data');
+        data.textContent = JSON.stringify(state).replace(/</g, '\\u003c');
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], {type:'text/html;charset=utf-8'});
+        const url = URL.createObjectURL(blob), link = document.createElement('a');
+        link.href = url; link.download = 'catalog-shanty.html';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        alert('تم تجهيز ملف الكتالوج للعملاء. ارفع الملف الجديد على Netlify بعد كل تحديث للصور.');
+      } catch (err) { console.error(err); alert('تعذر التصدير. قلل عدد الصور في الدفعة ثم حاول مرة أخرى.'); }
+    });
+
+    (async () => { await loadState(); renderHeader(); renderGrid(); })();
+  </script>
+</body>
+</html>
