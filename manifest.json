@@ -1,0 +1,22 @@
+{
+  "id": "./app.html",
+  "name": "كتالوج شنطي",
+  "short_name": "شنطي",
+  "description": "كتالوج شنط حريمي للبيع بالجملة",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f5f7",
+  "theme_color": "#2d3436",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
